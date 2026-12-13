@@ -52,7 +52,7 @@
           <span class="btn-icon" aria-hidden="true"></span>
           <span class="btn-label">SIMPLE</span>
         </button>
-        <button type="button" id="btn-settings" class="action-btn action-btn-settings" data-action="open-settings" aria-label="Hold to open Caregiver Settings">
+        <button type="button" id="btn-settings" class="action-btn action-btn-settings" data-hold-button="true" data-action="open-settings" aria-label="Hold to open Caregiver Settings">
           <span class="btn-icon" aria-hidden="true"></span>
           <span class="btn-label">CAREGIVER</span>
           <span class="hold-hint">HOLD</span>
@@ -125,7 +125,7 @@
 
   <!-- Whole-Screen Switch Capture Layer (active only when Whole-Screen Tap Scanning is enabled) -->
   <div id="switch-capture-overlay" class="switch-capture-overlay" hidden aria-label="Tap anywhere to select highlighted item">
-    <button type="button" id="btn-exit-switch-capture" class="switch-capture-exit" aria-label="Hold to exit Tap Anywhere Scanning">
+    <button type="button" id="btn-exit-switch-capture" class="switch-capture-exit" data-hold-button="true" aria-label="Hold to exit Tap Anywhere Scanning">
       HOLD TO EXIT SCAN
     </button>
     <div id="switch-capture-banner" class="switch-capture-banner">TAP ANYWHERE TO SELECT</div>

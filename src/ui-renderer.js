@@ -313,7 +313,7 @@ export function renderLowEnergyOverlay(container) {
         <span class="tile-icon" aria-hidden="true">${iconMarkup('bell')}</span>
         <span class="tile-label">RING CALL BELL</span>
       </button>
-      <button type="button" id="btn-exit-low-energy" class="comm-tile comm-tile--social" aria-label="Hold to exit Simple Mode">
+      <button type="button" id="btn-exit-low-energy" class="comm-tile comm-tile--social" data-hold-button="true" aria-label="Hold to exit Simple Mode">
         <span class="tile-label">FULL BOARD</span>
         <span class="tile-sublabel">HOLD 1.5 SECONDS</span>
       </button>

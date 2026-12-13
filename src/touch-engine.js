@@ -273,17 +273,38 @@ export function attachHoldButton(buttonEl, getDurationMs, onComplete) {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
+    if (activePointer !== null) {
+      try {
+        if (buttonEl.hasPointerCapture && buttonEl.hasPointerCapture(activePointer)) {
+          buttonEl.releasePointerCapture(activePointer);
+        }
+      } catch {
+        // Ignore pointer capture release errors
+      }
+    }
     activePointer = null;
-    buttonEl.classList.remove('is-dwelling');
+    buttonEl.classList.remove('is-dwelling', 'is-touch-active');
     buttonEl.style.removeProperty('--dwell-progress');
+  };
+
+  const onContextMenu = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
   };
 
   const onDown = (e) => {
     if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
     activePointer = e.pointerId;
+    try {
+      buttonEl.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unsupported
+    }
+
     startTs = performance.now();
     const duration = Math.max(400, Number(getDurationMs()) || 2000);
-    buttonEl.classList.add('is-dwelling');
+    buttonEl.classList.add('is-dwelling', 'is-touch-active');
 
     const step = (now) => {
       if (activePointer === null) return;
@@ -299,6 +320,20 @@ export function attachHoldButton(buttonEl, getDurationMs, onComplete) {
     rafId = requestAnimationFrame(step);
   };
 
+  const onMove = (e) => {
+    if (activePointer === null || e.pointerId !== activePointer) return;
+    const rect = buttonEl.getBoundingClientRect();
+    const margin = 20; // Generous tremor tolerance halo while holding
+    const inside =
+      e.clientX >= rect.left - margin &&
+      e.clientX <= rect.right + margin &&
+      e.clientY >= rect.top - margin &&
+      e.clientY <= rect.bottom + margin;
+    if (!inside) {
+      stop();
+    }
+  };
+
   const onUpOrCancel = (e) => {
     if (activePointer !== null && e.pointerId === activePointer) {
       stop();
@@ -312,18 +347,20 @@ export function attachHoldButton(buttonEl, getDurationMs, onComplete) {
     }
   };
 
+  buttonEl.addEventListener('contextmenu', onContextMenu);
   buttonEl.addEventListener('pointerdown', onDown);
-  buttonEl.addEventListener('pointerup', onUpOrCancel);
-  buttonEl.addEventListener('pointercancel', onUpOrCancel);
-  buttonEl.addEventListener('pointerleave', onUpOrCancel);
+  buttonEl.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUpOrCancel);
+  window.addEventListener('pointercancel', onUpOrCancel);
   buttonEl.addEventListener('keydown', onKeyDown);
 
   return () => {
     stop();
+    buttonEl.removeEventListener('contextmenu', onContextMenu);
     buttonEl.removeEventListener('pointerdown', onDown);
-    buttonEl.removeEventListener('pointerup', onUpOrCancel);
-    buttonEl.removeEventListener('pointercancel', onUpOrCancel);
-    buttonEl.removeEventListener('pointerleave', onUpOrCancel);
+    buttonEl.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUpOrCancel);
+    window.removeEventListener('pointercancel', onUpOrCancel);
     buttonEl.removeEventListener('keydown', onKeyDown);
   };
 }

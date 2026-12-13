@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clearvoice-v1';
+const CACHE_NAME = 'clearvoice-v2';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -44,18 +44,20 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Cache-first for local app assets
+  // Stale-while-revalidate for local app assets (instant offline load + fresh updates online)
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        }).catch(() => caches.match('./index.html'));
+        const networkFetch = fetch(request)
+          .then((response) => {
+            if (response && response.status === 200) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+          .catch(() => cached || caches.match('./index.html'));
+        return cached || networkFetch;
       })
     );
     return;

@@ -289,6 +289,15 @@ button {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button > span,
+button svg {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 button:focus-visible {
@@ -516,15 +525,38 @@ html[data-anchor-pos="right"] .workspace-layout {
 html[data-anchor-pos="top"] .anchor-bar,
 html[data-anchor-pos="bottom"] .anchor-bar {
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  min-height: 76px;
-  max-height: 94px;
+  height: clamp(104px, 16vh, 148px);
 }
 
 html[data-anchor-pos="left"] .anchor-bar,
 html[data-anchor-pos="right"] .anchor-bar {
   grid-template-columns: 1fr;
   grid-template-rows: repeat(5, minmax(0, 1fr));
-  width: clamp(146px, 16vw, 195px);
+  width: clamp(185px, 21vw, 255px);
+}
+
+.anchor-bar .comm-tile {
+  border-width: 3px;
+  padding: 12px 14px;
+  gap: 12px;
+  min-height: 0;
+}
+
+.anchor-bar .comm-tile .tile-icon {
+  width: clamp(32px, 3.6vw, 46px);
+  height: clamp(32px, 3.6vw, 46px);
+}
+
+.anchor-bar .comm-tile .tile-label {
+  font-size: calc(clamp(1.4rem, 2.4vw, 2.2rem) * var(--font-scale));
+  line-height: 1.05;
+  letter-spacing: 0.025em;
+}
+
+html[data-anchor-pos="left"] .anchor-bar .comm-tile,
+html[data-anchor-pos="right"] .anchor-bar .comm-tile {
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* ==========================================================================
@@ -714,7 +746,7 @@ html[data-show-icons="false"] .comm-tile .tile-icon {
    Direct-Touch Accommodation Visual Feedback (Release / Slide / Dwell / Debounce)
    ========================================================================== */
 [data-touch-tile="true"]::after,
-.action-btn-settings::after {
+[data-hold-button="true"]::after {
   content: "";
   position: absolute;
   left: 0;
@@ -730,7 +762,7 @@ html[data-show-icons="false"] .comm-tile .tile-icon {
 }
 
 [data-touch-tile="true"].is-dwelling::after,
-.action-btn-settings.is-dwelling::after {
+[data-hold-button="true"].is-dwelling::after {
   opacity: 1;
 }
 
@@ -1527,6 +1559,21 @@ html[data-show-icons="false"] .comm-tile .tile-icon {
     flex: 1 1 0;
     min-width: 0;
     padding: 6px 6px;
+  }
+
+  html[data-anchor-pos="top"] .anchor-bar,
+  html[data-anchor-pos="bottom"] .anchor-bar {
+    height: clamp(110px, 14vh, 144px);
+  }
+
+  .anchor-bar .comm-tile {
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 6px;
+  }
+
+  .anchor-bar .comm-tile .tile-label {
+    font-size: calc(clamp(1.15rem, 3.1vw, 1.7rem) * var(--font-scale));
   }
 
   .quick-grid {

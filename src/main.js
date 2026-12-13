@@ -815,6 +815,22 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+// Prevent Android Chrome native long-press context menus & text-selection callouts
+// during deliberate holds (Full Board exit, Caregiver hold, Hold-to-Confirm dwell).
+window.addEventListener('contextmenu', (e) => {
+  if (e.target instanceof Element && e.target.closest('input, textarea')) return;
+  e.preventDefault();
+}, { capture: true });
+
+window.addEventListener('selectstart', (e) => {
+  if (e.target instanceof Element && e.target.closest('input, textarea')) return;
+  e.preventDefault();
+});
+
+window.addEventListener('dragstart', (e) => {
+  e.preventDefault();
+});
+
 // ==========================================================================
 // Boot Application
 // ==========================================================================
