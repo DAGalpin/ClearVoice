@@ -577,22 +577,22 @@ html[data-anchor-pos="right"] .anchor-bar .comm-tile {
 
 .mode-nav {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   flex-shrink: 0;
 }
 
 .mode-tab {
   position: relative;
-  min-height: 54px;
-  padding: 8px 14px;
+  height: clamp(54px, 7.5vh, 68px);
+  padding: 6px 12px;
   border-radius: var(--radius-md);
   border: 2px solid var(--border-subtle);
   background: var(--bg-panel-alt);
   color: var(--ink-secondary);
   font-size: calc(clamp(0.95rem, 1.45vw, 1.25rem) * var(--font-scale));
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -667,9 +667,8 @@ html[data-show-icons="false"] .comm-tile .tile-icon {
 .comm-tile .tile-label {
   font-size: calc(clamp(1.05rem, 1.75vw, 1.55rem) * var(--font-scale));
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.08;
   letter-spacing: var(--tracking-tile);
-  word-break: break-word;
   position: relative;
   z-index: 2;
 }
@@ -782,6 +781,102 @@ html[data-show-icons="false"] .comm-tile .tile-icon {
 
 .is-global-debounced [data-touch-tile="true"] {
   opacity: 0.78;
+}
+
+/* ==========================================================================
+   Mode 0: Big Tree Mode (Large-Target 2x2 Category Tree for Limited Mobility)
+   ========================================================================== */
+.tree-nav-bar {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.2fr) minmax(0, 2fr) minmax(150px, 1.2fr);
+  gap: var(--tile-gap);
+  height: clamp(64px, 9.5vh, 84px);
+  flex-shrink: 0;
+}
+
+.tree-nav-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  border: 3px solid var(--accent-primary);
+  background: var(--accent-primary);
+  color: var(--accent-primary-ink);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: var(--shadow-tile);
+  overflow: hidden;
+}
+
+.tree-nav-btn--home {
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+.tree-breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px 14px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-weight: 800;
+  font-size: calc(clamp(1.05rem, 1.8vw, 1.55rem) * var(--font-scale));
+  line-height: 1.1;
+  overflow: hidden;
+}
+
+.tree-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: max(16px, var(--tile-gap));
+}
+
+.tree-grid .comm-tile {
+  border-width: 3px;
+  padding: 14px 20px;
+  gap: 8px;
+}
+
+.tree-grid .comm-tile .tile-icon {
+  width: clamp(32px, 3.6vw, 48px);
+  height: clamp(32px, 3.6vw, 48px);
+}
+
+/* Clear visual cue for category/branch tiles vs direct-speak leaf tiles */
+.comm-tile--branch {
+  box-shadow: 0 5px 0 var(--border-strong), 0 8px 16px rgba(20, 25, 31, 0.12);
+}
+
+.tree-branch-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(20, 25, 31, 0.12);
+  color: var(--ink-primary);
+  font-size: clamp(0.82rem, 1.15vw, 1rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+html[data-theme="night-calm"] .tree-branch-badge,
+html[data-theme="high-contrast"] .tree-branch-badge {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--ink-primary);
 }
 
 /* ==========================================================================
@@ -1170,10 +1265,9 @@ html[data-show-icons="false"] .comm-tile .tile-icon {
 .listener-message {
   font-size: clamp(2.6rem, 7vw, 6.2rem);
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.08;
   color: #FFFDF7;
-  max-width: 18ch;
-  word-break: break-word;
+  text-align: center;
 }
 
 .listener-controls {
@@ -1574,6 +1668,14 @@ html[data-show-icons="false"] .comm-tile .tile-icon {
 
   .anchor-bar .comm-tile .tile-label {
     font-size: calc(clamp(1.15rem, 3.1vw, 1.7rem) * var(--font-scale));
+  }
+
+  .mode-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tree-nav-bar {
+    grid-template-columns: 1fr 1.2fr 1fr;
   }
 
   .quick-grid {

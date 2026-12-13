@@ -11,9 +11,11 @@ import {
 import { SpeechEngine } from './speech-engine.js';
 import { TouchEngine, attachHoldButton } from './touch-engine.js';
 import { ScanEngine } from './scan-engine.js';
+import { scheduleAutoFit, initAutoFitListeners } from './autofit.js';
 import {
   hydrateStaticHeaderIcons,
   renderAnchorBar,
+  renderTreeMode,
   renderQuickNeeds,
   renderCoreBuilder,
   renderKeyboard,
@@ -203,7 +205,10 @@ function renderActiveBoard() {
     tab.setAttribute('aria-pressed', String(active));
   });
 
-  if (state.activeMode === 'quick') {
+  if (state.activeMode === 'tree') {
+    scanner.stop();
+    renderTreeMode(dom.boardViewport, state);
+  } else if (state.activeMode === 'quick') {
     scanner.stop();
     renderQuickNeeds(dom.boardViewport, state);
   } else if (state.activeMode === 'core') {
@@ -218,6 +223,7 @@ function renderActiveBoard() {
     }
   }
   syncWholeScreenSwitchOverlay();
+  scheduleAutoFit(() => state.settings.fontScale);
 }
 
 function syncOverlays() {
@@ -277,6 +283,7 @@ function syncOverlays() {
     scanner.restartAfterRender();
   }
   syncWholeScreenSwitchOverlay();
+  scheduleAutoFit(() => state.settings.fontScale);
 }
 
 // ==========================================================================
@@ -299,6 +306,10 @@ function handleTileAction(tile) {
   speech.triggerHaptic(22);
 
   if (mode) {
+    if (mode === 'tree' && state.activeMode === 'tree') {
+      state.treePath = [];
+      state.treeCustomPage = 0;
+    }
     state.activeMode = mode;
     renderActiveBoard();
     return;
@@ -362,6 +373,48 @@ function handleTileAction(tile) {
     case 'select-quick-cat': {
       state.activeQuickCat = tile.dataset.cat || 'essential';
       renderActiveBoard();
+      return;
+    }
+
+    case 'tree-open': {
+      const nodeId = tile.dataset.nodeId;
+      if (nodeId) {
+        state.treePath = [...(state.treePath || []), nodeId];
+        state.treeCustomPage = 0;
+        renderActiveBoard();
+      }
+      return;
+    }
+
+    case 'tree-back': {
+      if (state.treeCustomPage > 0) {
+        state.treeCustomPage -= 1;
+      } else if (state.treePath && state.treePath.length > 0) {
+        state.treePath = state.treePath.slice(0, -1);
+      }
+      renderActiveBoard();
+      return;
+    }
+
+    case 'tree-home': {
+      state.treePath = [];
+      state.treeCustomPage = 0;
+      renderActiveBoard();
+      return;
+    }
+
+    case 'tree-custom-next': {
+      state.treeCustomPage = (state.treeCustomPage || 0) + 1;
+      renderActiveBoard();
+      return;
+    }
+
+    case 'switch-mode': {
+      const targetMode = tile.dataset.targetMode;
+      if (targetMode) {
+        state.activeMode = targetMode;
+        renderActiveBoard();
+      }
       return;
     }
 
@@ -557,6 +610,9 @@ dom.caregiverOverlay.addEventListener('click', (e) => {
 
   if (setField) {
     state.settings[setField] = target.dataset.value;
+    if (setField === 'defaultMode') {
+      state.activeMode = target.dataset.value;
+    }
     persistState(state);
     applyVisualSettings();
     syncOverlays();
@@ -837,6 +893,7 @@ window.addEventListener('dragstart', (e) => {
 hydrateStaticHeaderIcons();
 renderAnchorBar(dom.anchorBar);
 updateOfflineBadge();
+initAutoFitListeners(() => state.settings.fontScale);
 renderActiveBoard();
 
 hydrateFromIdbIfNeeded(state).then((hydrated) => {

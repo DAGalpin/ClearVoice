@@ -7,6 +7,7 @@ import {
   CORE_FOLLOWUPS,
   KEYBOARD_LAYOUTS,
   PAIN_BODY_AREAS,
+  findTreePathNodes,
   predictWords
 } from './vocabulary.js';
 import { iconMarkup } from './icons.js';
@@ -48,9 +49,123 @@ export function renderAnchorBar(container) {
       aria-label="${escapeHtml(tile.isBell ? 'Ring caregiver attention bell' : tile.spoken)}"
     >
       <span class="tile-icon" aria-hidden="true">${iconMarkup(tile.icon)}</span>
-      <span class="tile-label">${escapeHtml(tile.label)}</span>
+      <span class="tile-label" data-autofit="true">${escapeHtml(tile.label)}</span>
     </button>
   `).join('');
+}
+
+export function renderTreeMode(container, state) {
+  const trail = findTreePathNodes(state.treePath || []);
+  const currentNode = trail[trail.length - 1];
+  const isRoot = trail.length <= 1;
+
+  let tiles = [];
+  if (currentNode && currentNode.dynamicCustom) {
+    const phrases = Array.isArray(state.customPhrases) ? state.customPhrases : [];
+    if (phrases.length === 0) {
+      tiles = [
+        {
+          id: 'tree-custom-empty',
+          label: 'ADD PHRASES IN CAREGIVER',
+          spoken: 'Please open Caregiver Settings to add my personal phrases.',
+          icon: 'settings',
+          tone: 'social'
+        }
+      ];
+    } else if (phrases.length <= 4) {
+      tiles = phrases.map((p) => ({ ...p, icon: p.icon || 'chat' }));
+    } else {
+      const perPage = 3;
+      const totalPages = Math.ceil(phrases.length / perPage);
+      const page = ((state.treeCustomPage || 0) % totalPages + totalPages) % totalPages;
+      const slice = phrases.slice(page * perPage, page * perPage + perPage).map((p) => ({
+        ...p,
+        icon: p.icon || 'chat'
+      }));
+      slice.push({
+        id: 'tree-custom-next',
+        label: `MORE (${page + 1}/${totalPages})`,
+        icon: 'chat',
+        tone: 'social',
+        action: 'tree-custom-next',
+        isBranchCue: true
+      });
+      tiles = slice;
+    }
+  } else {
+    tiles = (currentNode && Array.isArray(currentNode.children) ? currentNode.children : []).slice(0, 4);
+  }
+
+  // Pad to 4 slots so the 2x2 grid always keeps huge, uniform touch-target geometry
+  while (tiles.length < 4) {
+    tiles.push({ empty: true });
+  }
+
+  const navHtml = isRoot
+    ? ''
+    : `
+      <div class="tree-nav-bar" role="navigation" aria-label="Category tree navigation">
+        <button
+          type="button"
+          id="btn-tree-back"
+          class="tree-nav-btn"
+          data-touch-tile="true"
+          data-action="tree-back"
+          data-preview="Go back"
+        >
+          <span data-autofit="true" data-fit-max="42">← BACK</span>
+        </button>
+        <div class="tree-breadcrumb" aria-live="polite">
+          ${escapeHtml(trail.slice(1).map((n) => n.label).join(' › '))}
+        </div>
+        <button
+          type="button"
+          id="btn-tree-home"
+          class="tree-nav-btn tree-nav-btn--home"
+          data-touch-tile="true"
+          data-action="tree-home"
+          data-preview="All topics"
+        >
+          <span data-autofit="true" data-fit-max="42">ALL TOPICS</span>
+        </button>
+      </div>
+    `;
+
+  const gridHtml = tiles.map((item, idx) => {
+    if (item.empty) {
+      return `<div class="comm-tile comm-tile--masked" aria-hidden="true"></div>`;
+    }
+    const isBranch = Array.isArray(item.children) || Boolean(item.dynamicCustom);
+    const toneClass = item.tone ? `comm-tile--${item.tone}` : '';
+    const branchClass = isBranch || item.isBranchCue ? 'comm-tile--branch' : '';
+    const action = isBranch ? 'tree-open' : (item.action || 'speak-immediate');
+
+    return `
+      <button
+        type="button"
+        id="${escapeHtml(item.id || `tree-tile-${idx}`)}"
+        class="comm-tile ${toneClass} ${branchClass}"
+        data-touch-tile="true"
+        data-action="${escapeHtml(action)}"
+        ${isBranch ? `data-node-id="${escapeHtml(item.id)}"` : ''}
+        ${item.targetMode ? `data-target-mode="${escapeHtml(item.targetMode)}"` : ''}
+        data-spoken="${escapeHtml(item.spoken || '')}"
+        data-preview="${escapeHtml(item.label)}"
+        aria-label="${escapeHtml(isBranch ? `Open ${item.label} category` : (item.spoken || item.label))}"
+      >
+        ${item.icon ? `<span class="tile-icon" aria-hidden="true">${iconMarkup(item.icon)}</span>` : ''}
+        <span class="tile-label" data-autofit="true">${escapeHtml(item.label)}</span>
+        ${isBranch ? `<span class="tree-branch-badge" aria-hidden="true">CATEGORY ▸</span>` : ''}
+      </button>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    ${navHtml}
+    <div class="tree-grid" role="group" aria-label="${escapeHtml(currentNode ? currentNode.label : 'Topics')}">
+      ${gridHtml}
+    </div>
+  `;
 }
 
 export function renderQuickNeeds(container, state) {
@@ -70,7 +185,7 @@ export function renderQuickNeeds(container, state) {
       data-preview="${escapeHtml(cat.label)}"
       aria-pressed="${cat.id === activeCat ? 'true' : 'false'}"
     >
-      ${escapeHtml(cat.label)}
+      <span data-autofit="true" data-fit-max="32">${escapeHtml(cat.label)}</span>
     </button>
   `).join('');
 
@@ -94,7 +209,7 @@ export function renderQuickNeeds(container, state) {
         aria-label="${escapeHtml(item.spoken || item.label)}"
       >
         ${item.icon ? `<span class="tile-icon" aria-hidden="true">${iconMarkup(item.icon)}</span>` : ''}
-        <span class="tile-label">${escapeHtml(item.label)}</span>
+        <span class="tile-label" data-autofit="true">${escapeHtml(item.label)}</span>
       </button>
     `;
   }).join('');
@@ -130,7 +245,7 @@ export function renderCoreBuilder(container, state) {
       data-word="${escapeHtml(phrase)}"
       data-preview="${escapeHtml(phrase)}"
     >
-      ${escapeHtml(phrase)}
+      <span data-autofit="true" data-fit-max="36">${escapeHtml(phrase)}</span>
     </button>
   `).join('');
 
@@ -149,7 +264,7 @@ export function renderCoreBuilder(container, state) {
         data-word="${escapeHtml(item.word)}"
         data-preview="${escapeHtml(item.word)}"
       >
-        <span class="tile-label">${escapeHtml(item.word)}</span>
+        <span class="tile-label" data-autofit="true">${escapeHtml(item.word)}</span>
       </button>
     `;
   }).join('');
@@ -184,7 +299,7 @@ export function renderKeyboard(container, state) {
       data-word="${escapeHtml(word)}"
       data-preview="${escapeHtml(word)}"
     >
-      ${escapeHtml(word)}
+      <span data-autofit="true" data-fit-max="36">${escapeHtml(word)}</span>
     </button>
   `).join('');
 
@@ -224,7 +339,7 @@ export function renderKeyboard(container, state) {
           data-char="${escapeHtml(charVal)}"
           data-preview="${escapeHtml(display)}"
         >
-          ${escapeHtml(display)}
+          <span class="kb-key-label" data-autofit="true">${escapeHtml(display)}</span>
         </button>
       `;
     }).join('');
@@ -293,28 +408,28 @@ export function renderLowEnergyOverlay(container) {
     <div class="low-energy-grid" role="group" aria-label="Four large basic intent buttons">
       <button type="button" id="le-yes" class="comm-tile comm-tile--yes" data-touch-tile="true" data-action="speak-immediate" data-spoken="Yes." data-preview="Yes">
         <span class="tile-icon" aria-hidden="true">${iconMarkup('yes')}</span>
-        <span class="tile-label">YES</span>
+        <span class="tile-label" data-autofit="true">YES</span>
       </button>
       <button type="button" id="le-no" class="comm-tile comm-tile--no" data-touch-tile="true" data-action="speak-immediate" data-spoken="No." data-preview="No">
         <span class="tile-icon" aria-hidden="true">${iconMarkup('no')}</span>
-        <span class="tile-label">NO</span>
+        <span class="tile-label" data-autofit="true">NO</span>
       </button>
       <button type="button" id="le-pain" class="comm-tile comm-tile--help" data-touch-tile="true" data-action="speak-immediate" data-spoken="I am in pain and need help, please." data-preview="Pain or Help">
         <span class="tile-icon" aria-hidden="true">${iconMarkup('pain')}</span>
-        <span class="tile-label">PAIN / HELP</span>
+        <span class="tile-label" data-autofit="true">PAIN / HELP</span>
       </button>
       <button type="button" id="le-comfort" class="comm-tile comm-tile--wait" data-touch-tile="true" data-action="speak-immediate" data-spoken="I need water, bathroom, or help getting comfortable." data-preview="Water or Comfort">
         <span class="tile-icon" aria-hidden="true">${iconMarkup('water')}</span>
-        <span class="tile-label">COMFORT / WATER</span>
+        <span class="tile-label" data-autofit="true">COMFORT / WATER</span>
       </button>
     </div>
     <div class="low-energy-footer">
       <button type="button" id="le-bell" class="comm-tile comm-tile--bell" data-touch-tile="true" data-action="bell" data-preview="Call bell">
         <span class="tile-icon" aria-hidden="true">${iconMarkup('bell')}</span>
-        <span class="tile-label">RING CALL BELL</span>
+        <span class="tile-label" data-autofit="true">RING CALL BELL</span>
       </button>
       <button type="button" id="btn-exit-low-energy" class="comm-tile comm-tile--social" data-hold-button="true" aria-label="Hold to exit Simple Mode">
-        <span class="tile-label">FULL BOARD</span>
+        <span class="tile-label" data-autofit="true">FULL BOARD</span>
         <span class="tile-sublabel">HOLD 1.5 SECONDS</span>
       </button>
     </div>
@@ -325,18 +440,18 @@ export function renderListenerOverlay(container, state) {
   const displayMessage = (state.composedText || state.lastSpoken || 'I need help, please.').trim();
   container.innerHTML = `
     <div id="listener-stage" class="listener-stage ${state.listenerFlipped ? 'is-flipped' : ''}">
-      <div class="listener-message">${escapeHtml(displayMessage)}</div>
+      <div class="listener-message" data-autofit="true" data-fit-max="180">${escapeHtml(displayMessage)}</div>
     </div>
     <div class="listener-controls">
       <button type="button" id="btn-listener-speak" class="comm-tile comm-tile--yes" data-touch-tile="true" data-action="listener-speak" data-spoken="${escapeHtml(displayMessage)}">
         <span class="tile-icon" aria-hidden="true">${iconMarkup('speak')}</span>
-        <span class="tile-label">SPEAK AGAIN</span>
+        <span class="tile-label" data-autofit="true">SPEAK AGAIN</span>
       </button>
       <button type="button" id="btn-listener-flip" class="comm-tile comm-tile--wait" data-touch-tile="true" data-action="listener-flip">
-        <span class="tile-label">FLIP TEXT 180°</span>
+        <span class="tile-label" data-autofit="true">FLIP TEXT 180°</span>
       </button>
       <button type="button" id="btn-listener-close" class="comm-tile comm-tile--social" data-touch-tile="true" data-action="listener-close">
-        <span class="tile-label">CLOSE</span>
+        <span class="tile-label" data-autofit="true">CLOSE</span>
       </button>
     </div>
   `;
@@ -369,7 +484,7 @@ export function renderPainOverlay(container, state) {
         data-level="${num}"
         data-preview="Pain ${num}"
       >
-        ${num}
+        <span data-autofit="true">${num}</span>
       </button>
     `;
   }).join('');
@@ -384,7 +499,7 @@ export function renderPainOverlay(container, state) {
       data-area="${area.id}"
       data-preview="${escapeHtml(area.label)}"
     >
-      <span class="tile-label">${escapeHtml(area.label)}</span>
+      <span class="tile-label" data-autofit="true">${escapeHtml(area.label)}</span>
     </button>
   `).join('');
 
@@ -409,13 +524,13 @@ export function renderPainOverlay(container, state) {
     <div class="pain-footer">
       <button type="button" id="btn-pain-speak" class="comm-tile comm-tile--help" data-touch-tile="true" data-action="pain-speak" data-spoken="${escapeHtml(sentence)}">
         <span class="tile-icon" aria-hidden="true">${iconMarkup('speak')}</span>
-        <span class="tile-label">SPEAK PAIN MESSAGE</span>
+        <span class="tile-label" data-autofit="true">SPEAK PAIN MESSAGE</span>
       </button>
       <button type="button" id="btn-pain-show" class="comm-tile comm-tile--wait" data-touch-tile="true" data-action="pain-show-big" data-spoken="${escapeHtml(sentence)}">
-        <span class="tile-label">SHOW BIG</span>
+        <span class="tile-label" data-autofit="true">SHOW BIG</span>
       </button>
       <button type="button" id="btn-pain-close" class="comm-tile comm-tile--social" data-touch-tile="true" data-action="pain-close">
-        <span class="tile-label">BACK</span>
+        <span class="tile-label" data-autofit="true">BACK</span>
       </button>
     </div>
   `;
@@ -571,13 +686,26 @@ export function renderCaregiverOverlay(container, state, voices, wakeLockActive)
 
         <div class="setting-row">
           <div class="setting-meta">
-            <h3>English Label Text Size</h3>
-            <p>Uses Atkinson Hyperlegible typeface to clearly distinguish I, l, 1 and O, 0.</p>
+            <h3>Default Starting Mode</h3>
+            <p><strong>Big Tree</strong> shows 4 giant category buttons at a time (easiest for severe motor limits). <strong>All Phrases</strong> shows 12 phrases at once.</p>
           </div>
           <div class="segmented-group">
-            ${segBtn('fontScale', 'standard', 'Standard', s.fontScale)}
-            ${segBtn('fontScale', 'large', 'Large', s.fontScale)}
-            ${segBtn('fontScale', 'xlarge', 'Extra Large', s.fontScale)}
+            ${segBtn('defaultMode', 'tree', 'Big Tree (4 Giant)', s.defaultMode)}
+            ${segBtn('defaultMode', 'quick', 'All Phrases (12)', s.defaultMode)}
+            ${segBtn('defaultMode', 'core', 'Sentence', s.defaultMode)}
+            ${segBtn('defaultMode', 'keyboard', 'Keyboard', s.defaultMode)}
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-meta">
+            <h3>Auto-Fit Label Fill Size</h3>
+            <p>Each box automatically maximizes its own English text size using Atkinson Hyperlegible. Choose how tightly text fills each box.</p>
+          </div>
+          <div class="segmented-group">
+            ${segBtn('fontScale', 'standard', 'Comfortable', s.fontScale)}
+            ${segBtn('fontScale', 'large', 'Large Fill', s.fontScale)}
+            ${segBtn('fontScale', 'xlarge', 'Maximum Fill', s.fontScale)}
           </div>
         </div>
 

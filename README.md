@@ -6,11 +6,11 @@ An offline-first **Android Chrome tablet Progressive Web App (PWA)** designed to
 
 ## Key Capabilities
 
-- **1-Tap Basic Intent (`QUICK NEEDS`)**
-  - Always-visible urgent anchor strip (`YES`, `NO`, `HELP`, `WAIT`, `CALL BELL` warm two-tone chime), positionable to **Top, Bottom, Left, or Right** for stroke hemiparesis / one-sided reach.
-  - Elderly-focused daily, comfort, medical, and personal phrase boards, plus an interactive **Pain Scale (1–10) & Body Location Helper**.
-  - **Low-Energy Simple Mode**: 4 giant quadrant buttons (`YES`, `NO`, `PAIN / HELP`, `COMFORT / WATER`) + `CALL BELL` for high-fatigue periods.
-  - **Full-Screen Listener Display (`SHOW BIG`)**: High-contrast giant text with **180° Flip** for noisy rooms, hearing-impaired partners, or muted tablets.
+- **Large-Target Tree Mode (`BIG TREE` — Default) & 1-Tap Basic Intent (`ALL PHRASES`)**
+  - Always-visible oversized urgent anchor strip (`YES`, `NO`, `HELP`, `WAIT`, `CALL BELL` warm two-tone chime), positionable to **Top, Bottom, Left, or Right** for stroke hemiparesis / one-sided reach.
+  - **Big Tree Mode**: Presents all options beyond the basic anchors as a forgiving **2×2 category tree** (only 4 giant touch targets per screen) with giant `← BACK` and `ALL TOPICS` buttons and paginated `MY PHRASES`.
+  - **Per-Box Maximum-Legibility Auto-Fit Typography**: Every button dynamically scales its own English label as large as possible inside its box without mid-word breaks, prioritizing legibility over uniform text size.
+  - Full 12-tile **All Phrases** view, interactive **Pain Scale (1–10) & Body Location Helper**, **Simple 4-Button Low-Energy Mode**, and **Full-Screen Listener Display (`SHOW BIG`)** with **180° Flip**.
 - **Core Word Sentence Builder (`BUILD SENTENCE`)**
   - Fixed 6×4 English core-vocabulary grid (Modified Fitzgerald Key subtle color cues + WCAG AAA dark-ink contrast) with **in-place word masking** so muscle memory never shifts.
   - Contextual next-word suggestions above the grid.

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clearvoice-v2';
+const CACHE_NAME = 'clearvoice-v3';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const APP_ASSETS = [
   './src/state.js',
   './src/vocabulary.js',
   './src/icons.js',
+  './src/autofit.js',
   './src/speech-engine.js',
   './src/touch-engine.js',
   './src/scan-engine.js',

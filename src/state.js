@@ -7,6 +7,7 @@ const IDB_STORE = 'snapshots';
 
 export const DEFAULT_SETTINGS = {
   // Visual & Elder Ergonomics
+  defaultMode: 'tree',          // 'tree' | 'quick' | 'core' | 'keyboard'
   theme: 'warm-paper',          // 'warm-paper' | 'night-calm' | 'high-contrast'
   fontScale: 'large',           // 'standard' | 'large' | 'xlarge'
   showIcons: true,
@@ -49,7 +50,9 @@ export const DEFAULT_SETTINGS = {
 export function createInitialState() {
   return {
     settings: { ...DEFAULT_SETTINGS },
-    activeMode: 'quick',        // 'quick' | 'core' | 'keyboard'
+    activeMode: DEFAULT_SETTINGS.defaultMode, // 'tree' | 'quick' | 'core' | 'keyboard'
+    treePath: [],               // array of branch node IDs from COMMUNICATION_TREE root
+    treeCustomPage: 0,          // 2x2 pagination for MY PHRASES inside Tree Mode
     activeQuickCat: 'essential',
     composedText: '',
     lastSpoken: '',
@@ -141,9 +144,11 @@ export async function hydrateFromIdbIfNeeded(state) {
 
 function mergePersisted(base, parsed) {
   if (!parsed || typeof parsed !== 'object') return base;
+  const mergedSettings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
   return {
     ...base,
-    settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+    settings: mergedSettings,
+    activeMode: mergedSettings.defaultMode || 'tree',
     customPhrases: Array.isArray(parsed.customPhrases) ? parsed.customPhrases : base.customPhrases,
     maskedCoreIds: Array.isArray(parsed.maskedCoreIds) ? parsed.maskedCoreIds : [],
     recentWords: Array.isArray(parsed.recentWords) ? parsed.recentWords.slice(0, 60) : []

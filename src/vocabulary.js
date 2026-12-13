@@ -82,6 +82,165 @@ export const DEFAULT_CUSTOM_PHRASES = [
   { id: 'cust-4', label: 'SIT IN MY CHAIR', spoken: 'I would like to move to my chair.', tone: 'verb' }
 ];
 
+// Large-Target 2x2 Communication Tree (options beyond the 4 basic anchors)
+// Every screen displays at most 4 giant tiles so elderly users with severe
+// motor limitations can reach any phrase through easy, forgiving category taps.
+export const COMMUNICATION_TREE = {
+  id: 'root',
+  label: 'ALL TOPICS',
+  children: [
+    {
+      id: 'tree-body',
+      label: 'BODY & PAIN',
+      icon: 'pain',
+      tone: 'urgent',
+      children: [
+        { id: 't-pain', label: 'I AM IN PAIN', spoken: 'I am in pain.', icon: 'pain', tone: 'urgent' },
+        { id: 't-breathe', label: 'HARD TO BREATHE', spoken: 'I am having trouble breathing. Please help me.', icon: 'breath', tone: 'urgent' },
+        { id: 't-pain-map', label: 'PAIN SCALE & MAP', spoken: 'Let me show you where it hurts.', icon: 'pain', tone: 'urgent', action: 'open-pain' },
+        {
+          id: 'tree-comfort',
+          label: 'COMFORT & MEDS',
+          icon: 'bed',
+          tone: 'desc',
+          children: [
+            { id: 't-position', label: 'ADJUST POSITION', spoken: 'Please help adjust my position or pillow.', icon: 'bed', tone: 'verb' },
+            { id: 't-cold', label: 'TOO COLD', spoken: 'I am too cold. Could I have a blanket?', icon: 'temp', tone: 'desc' },
+            { id: 't-hot', label: 'TOO HOT', spoken: 'I am too hot.', icon: 'temp', tone: 'desc' },
+            {
+              id: 'tree-meds',
+              label: 'MEDICINE & SICK',
+              icon: 'pill',
+              tone: 'urgent',
+              children: [
+                { id: 't-meds', label: 'NEED MEDICINE', spoken: 'May I have my pain medicine or scheduled medication?', icon: 'pill', tone: 'urgent' },
+                { id: 't-nausea', label: 'NAUSEOUS / DIZZY', spoken: 'I feel nauseous or dizzy.', icon: 'pain', tone: 'urgent' },
+                { id: 't-throat', label: 'CLEAR THROAT', spoken: 'I need help clearing my throat.', icon: 'breath', tone: 'urgent' },
+                { id: 't-itch', label: 'ITCHY / SORE', spoken: 'Something feels itchy or uncomfortable.', icon: 'chat', tone: 'desc' }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'tree-needs',
+      label: 'NEEDS & CARE',
+      icon: 'water',
+      tone: 'noun',
+      children: [
+        { id: 't-water', label: 'WATER / DRINK', spoken: 'I would like a drink of water, please.', icon: 'water', tone: 'noun' },
+        { id: 't-bathroom', label: 'BATHROOM', spoken: 'I need to use the bathroom, please.', icon: 'caregiver', tone: 'urgent' },
+        {
+          id: 'tree-food',
+          label: 'FOOD & WASH',
+          icon: 'food',
+          tone: 'noun',
+          children: [
+            { id: 't-tea', label: 'TEA / COFFEE', spoken: 'I would like warm tea or coffee, please.', icon: 'food', tone: 'noun' },
+            { id: 't-hungry', label: 'HUNGRY / FOOD', spoken: 'I am hungry and would like something to eat.', icon: 'food', tone: 'noun' },
+            { id: 't-mouth', label: 'DRY MOUTH / ICE', spoken: 'My mouth is dry. May I have ice chips or lip balm?', icon: 'water', tone: 'noun' },
+            { id: 't-wash', label: 'WASH FACE / HANDS', spoken: 'I would like to wash my hands or face.', icon: 'water', tone: 'verb' }
+          ]
+        },
+        {
+          id: 'tree-room',
+          label: 'REST & ROOM',
+          icon: 'bed',
+          tone: 'verb',
+          children: [
+            { id: 't-rest', label: 'TIRED / REST', spoken: 'I am tired and would like to rest.', icon: 'bed', tone: 'desc' },
+            { id: 't-glasses', label: 'GLASSES / HEARING', spoken: 'I need my glasses or hearing aids, please.', icon: 'glasses', tone: 'noun' },
+            {
+              id: 'tree-lights',
+              label: 'LIGHTS & DOOR',
+              icon: 'sun',
+              tone: 'verb',
+              children: [
+                { id: 't-dim', label: 'LIGHTS DIMMER', spoken: 'Please turn the lights down. It is too bright.', icon: 'sun', tone: 'verb' },
+                { id: 't-bright', label: 'LIGHTS BRIGHTER', spoken: 'Please turn the lights on so I can see better.', icon: 'sun', tone: 'verb' },
+                { id: 't-door', label: 'CLOSE DOOR', spoken: 'Please close the door or curtain for privacy.', icon: 'bed', tone: 'verb' },
+                { id: 't-blanket', label: 'EXTRA BLANKET', spoken: 'Could I please have another blanket?', icon: 'bed', tone: 'noun' }
+              ]
+            },
+            {
+              id: 'tree-media',
+              label: 'TV & VOLUME',
+              icon: 'sound',
+              tone: 'verb',
+              children: [
+                { id: 't-tv', label: 'TURN ON TV', spoken: 'Please turn on the television or change the channel.', icon: 'sound', tone: 'verb' },
+                { id: 't-music', label: 'MUSIC / RADIO', spoken: 'I would like to listen to music or the radio.', icon: 'sound', tone: 'noun' },
+                { id: 't-vol-up', label: 'VOLUME UP', spoken: 'Please turn the volume up. I cannot hear well.', icon: 'speak', tone: 'verb' },
+                { id: 't-vol-down', label: 'VOLUME DOWN', spoken: 'Please turn the volume down. It is too loud.', icon: 'speak', tone: 'verb' }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'tree-people',
+      label: 'PEOPLE & TALK',
+      icon: 'caregiver',
+      tone: 'person',
+      children: [
+        { id: 't-nurse', label: 'CALL CAREGIVER', spoken: 'Please call my nurse or caregiver.', icon: 'caregiver', tone: 'person' },
+        { id: 't-family', label: 'CALL FAMILY', spoken: 'Please call my family.', icon: 'caregiver', tone: 'person' },
+        {
+          id: 'tree-feelings',
+          label: 'FEELINGS',
+          icon: 'heart',
+          tone: 'desc',
+          children: [
+            { id: 't-okay', label: 'I AM OKAY', spoken: 'I am okay right now. Do not worry.', icon: 'yes', tone: 'social' },
+            { id: 't-love', label: 'I LOVE YOU', spoken: 'I love you.', icon: 'heart', tone: 'social' },
+            { id: 't-anxious', label: 'FEEL ANXIOUS', spoken: 'I feel worried or anxious right now.', icon: 'heart', tone: 'desc' },
+            { id: 't-frustrated', label: 'FRUSTRATED', spoken: 'I am frustrated. Please be patient with me.', icon: 'chat', tone: 'desc' }
+          ]
+        },
+        {
+          id: 'tree-convo',
+          label: 'CONVERSATION',
+          icon: 'chat',
+          tone: 'social',
+          children: [
+            { id: 't-thanks', label: 'THANK YOU', spoken: 'Thank you very much.', icon: 'heart', tone: 'social' },
+            { id: 't-slow', label: 'SPEAK SLOWLY', spoken: 'Please speak slowly and clearly.', icon: 'speak', tone: 'social' },
+            { id: 't-repeat', label: 'PLEASE REPEAT', spoken: 'Could you please repeat that?', icon: 'chat', tone: 'social' },
+            { id: 't-minute', label: 'NEED A MINUTE', spoken: 'Please give me a minute to think.', icon: 'wait', tone: 'social' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'tree-more',
+      label: 'MY PHRASES & TOOLS',
+      icon: 'chat',
+      tone: 'social',
+      children: [
+        { id: 'tree-custom', label: 'MY PHRASES', icon: 'heart', tone: 'person', dynamicCustom: true },
+        { id: 't-else', label: 'SOMETHING ELSE', spoken: 'I need something else. Please ask yes or no questions.', icon: 'chat', tone: 'social' },
+        { id: 't-to-core', label: 'BUILD SENTENCE', spoken: '', icon: 'chat', tone: 'verb', action: 'switch-mode', targetMode: 'core' },
+        { id: 't-to-kb', label: 'KEYBOARD', spoken: '', icon: 'sound', tone: 'desc', action: 'switch-mode', targetMode: 'keyboard' }
+      ]
+    }
+  ]
+};
+
+export function findTreePathNodes(pathIds) {
+  const trail = [COMMUNICATION_TREE];
+  let curr = COMMUNICATION_TREE;
+  for (const id of pathIds) {
+    if (!curr || !Array.isArray(curr.children)) break;
+    const next = curr.children.find((c) => c.id === id);
+    if (!next) break;
+    trail.push(next);
+    curr = next;
+  }
+  return trail;
+}
+
 export const PAIN_BODY_AREAS = [
   { id: 'head', label: 'HEAD' },
   { id: 'neck', label: 'NECK / THROAT' },
