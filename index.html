@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="warm-paper" data-font-scale="large" data-gutter="standard" data-anchor-pos="top">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="ClearVoice is an offline-first Android tablet communication helper for elderly users with limited mobility, featuring direct touch accommodations, 1-tap basic intent, core word sentence building, and a scanning keyboard.">
+  <meta name="theme-color" content="#1D3557">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>ClearVoice — Tablet Communication Helper</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon-192.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Top Header & Spoken Message Strip -->
+    <header id="message-header" class="message-header" aria-label="Message bar and controls">
+      <div class="brand-heading-sr">
+        <h1>ClearVoice Tablet Communication Helper</h1>
+      </div>
+
+      <div id="message-display-wrap" class="message-display-wrap" role="status" aria-live="polite">
+        <div id="message-mode-tag" class="message-mode-tag">READY TO SPEAK</div>
+        <div id="message-text" class="message-text" data-empty="true">Tap a word or phrase below</div>
+        <div id="audio-status-indicator" class="audio-status-indicator" hidden></div>
+      </div>
+
+      <div class="message-actions" role="group" aria-label="Message actions">
+        <button type="button" id="btn-speak" class="action-btn action-btn-speak" data-touch-tile="true" data-action="speak" aria-label="Speak message aloud">
+          <span class="btn-icon" aria-hidden="true"></span>
+          <span class="btn-label">SPEAK</span>
+        </button>
+        <button type="button" id="btn-show-big" class="action-btn action-btn-show" data-touch-tile="true" data-action="show-big" aria-label="Show message full screen for listener">
+          <span class="btn-icon" aria-hidden="true"></span>
+          <span class="btn-label">SHOW BIG</span>
+        </button>
+        <button type="button" id="btn-backspace" class="action-btn action-btn-secondary" data-touch-tile="true" data-action="backspace" aria-label="Remove last word or letter" hidden>
+          <span class="btn-icon" aria-hidden="true"></span>
+          <span class="btn-label">UNDO</span>
+        </button>
+        <button type="button" id="btn-clear" class="action-btn action-btn-secondary" data-touch-tile="true" data-action="clear" aria-label="Clear message" hidden>
+          <span class="btn-icon" aria-hidden="true"></span>
+          <span class="btn-label">CLEAR</span>
+        </button>
+        <button type="button" id="btn-low-energy" class="action-btn action-btn-calm" data-touch-tile="true" data-action="toggle-low-energy" aria-label="Switch to Simple 4-Button Low-Energy Mode" title="Simple 4-Button Mode">
+          <span class="btn-icon" aria-hidden="true"></span>
+          <span class="btn-label">SIMPLE</span>
+        </button>
+        <button type="button" id="btn-settings" class="action-btn action-btn-settings" data-action="open-settings" aria-label="Hold to open Caregiver Settings">
+          <span class="btn-icon" aria-hidden="true"></span>
+          <span class="btn-label">CAREGIVER</span>
+          <span class="hold-hint">HOLD</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace (contains Persistent Anchor Strip + Mode Tabs + Active Board) -->
+    <div id="workspace-layout" class="workspace-layout">
+      <!-- Persistent Tier-1 Anchor Bar (YES / NO / HELP / WAIT / BELL) -->
+      <aside id="anchor-bar" class="anchor-bar" aria-label="Immediate urgent responses">
+        <!-- Populated dynamically from state/vocabulary -->
+      </aside>
+
+      <!-- Communication Main Column -->
+      <main id="main-area" class="main-area" aria-label="Communication board">
+        <!-- Primary Mode Tabs -->
+        <nav id="mode-nav" class="mode-nav" aria-label="Communication modes">
+          <button type="button" id="tab-quick" class="mode-tab is-active" data-touch-tile="true" data-mode="quick" aria-pressed="true">
+            <span class="tab-label">QUICK NEEDS</span>
+          </button>
+          <button type="button" id="tab-core" class="mode-tab" data-touch-tile="true" data-mode="core" aria-pressed="false">
+            <span class="tab-label">BUILD SENTENCE</span>
+          </button>
+          <button type="button" id="tab-keyboard" class="mode-tab" data-touch-tile="true" data-mode="keyboard" aria-pressed="false">
+            <span class="tab-label">KEYBOARD</span>
+          </button>
+        </nav>
+
+        <!-- Dynamic Active View Container -->
+        <section id="board-viewport" class="board-viewport" aria-label="Active communication grid">
+          <!-- Rendered by ui-renderer.js -->
+        </section>
+      </main>
+    </div>
+
+    <!-- Subtle Bottom Accessibility Status Line (Touch Mode / Scan Status / Offline Ready) -->
+    <footer id="status-footer" class="status-footer" aria-label="Current input settings">
+      <span id="status-touch-mode" class="status-chip">Touch: Release to Select</span>
+      <span id="status-scan-info" class="status-chip" hidden>Scan: Off</span>
+      <span id="status-wakelock" class="status-chip">Screen Stay-Awake: Ready</span>
+      <span id="status-offline" class="status-chip">Offline Ready</span>
+    </footer>
+  </div>
+
+  <!-- Low-Energy 4-Button Overlay -->
+  <div id="low-energy-overlay" class="fullscreen-overlay low-energy-overlay" role="dialog" aria-modal="true" aria-label="Simple Low-Energy Mode" hidden>
+    <!-- Rendered dynamically -->
+  </div>
+
+  <!-- Full-Screen Listener Display Overlay (for noisy rooms / across the bed / muted audio) -->
+  <div id="listener-overlay" class="fullscreen-overlay listener-overlay" role="dialog" aria-modal="true" aria-label="Large Listener Display" hidden>
+    <!-- Rendered dynamically -->
+  </div>
+
+  <!-- Pain Scale & Body Area Helper Modal -->
+  <div id="pain-overlay" class="fullscreen-overlay pain-overlay" role="dialog" aria-modal="true" aria-label="Pain Level and Location Helper" hidden>
+    <!-- Rendered dynamically -->
+  </div>
+
+  <!-- Caregiver Settings & Personalization Drawer/Modal -->
+  <div id="caregiver-overlay" class="fullscreen-overlay caregiver-overlay" role="dialog" aria-modal="true" aria-label="Caregiver Settings and Personalization" hidden>
+    <!-- Rendered dynamically -->
+  </div>
+
+  <!-- PIN Unlock Modal (if Caregiver PIN is enabled) -->
+  <div id="pin-overlay" class="fullscreen-overlay pin-overlay" role="dialog" aria-modal="true" aria-label="Enter Caregiver PIN" hidden>
+    <!-- Rendered dynamically -->
+  </div>
+
+  <!-- Whole-Screen Switch Capture Layer (active only when Whole-Screen Tap Scanning is enabled) -->
+  <div id="switch-capture-overlay" class="switch-capture-overlay" hidden aria-label="Tap anywhere to select highlighted item">
+    <button type="button" id="btn-exit-switch-capture" class="switch-capture-exit" aria-label="Hold to exit Tap Anywhere Scanning">
+      HOLD TO EXIT SCAN
+    </button>
+    <div id="switch-capture-banner" class="switch-capture-banner">TAP ANYWHERE TO SELECT</div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

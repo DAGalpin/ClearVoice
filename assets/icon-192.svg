@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="ClearVoice App Icon">
+  <rect width="192" height="192" rx="36" fill="#1D3557"/>
+  <rect x="26" y="34" width="116" height="92" rx="22" fill="#F4F1EA"/>
+  <path d="M58 124 L42 156 L84 126 Z" fill="#F4F1EA"/>
+  <path d="M150 56 C164 68 164 92 150 104" fill="none" stroke="#E8C547" stroke-width="10" stroke-linecap="round"/>
+  <path d="M164 42 C184 62 184 98 164 118" fill="none" stroke="#E8C547" stroke-width="10" stroke-linecap="round" opacity="0.7"/>
+  <rect x="48" y="60" width="72" height="12" rx="6" fill="#1D3557"/>
+  <rect x="48" y="84" width="52" height="12" rx="6" fill="#2A6F4E"/>
+</svg>
